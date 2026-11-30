@@ -2737,6 +2737,10 @@ function generarCSVPlanilla(kiosko, periodo, resultado) {
     ['Colaborador', c => c.colaborador],
     ['Puesto', c => c.puesto || ''],
     ['Es extra', c => c.esExtra ? 'Sí' : 'No'],
+    ['Cédula', c => datosPersonalPago(c.colaborador).cedula || ''],
+    ['Banco', c => datosPersonalPago(c.colaborador).banco || ''],
+    ['Tipo cuenta', c => datosPersonalPago(c.colaborador).tipoCuenta || ''],
+    ['Número de cuenta', c => datosPersonalPago(c.colaborador).cuenta || ''],
     ['Salario mensual', c => rnd(c.salario)],
     ['Salario diario', c => rnd(c.salarioDiario)],
     ['Salario por hora', c => rnd(c.salarioHora)],
@@ -2973,6 +2977,7 @@ async function cargarDetalleControl(fila, kiosko, periodo) {
     if (!detalle.length) { cuerpo.innerHTML = '<div class="empty-state">Sin detalle guardado para esta planilla.</div>'; return; }
     CONTROL_DETALLE_CTX = { detalle, kiosko, periodo };
     const totalNeto = detalle.reduce((a, d) => a + (Number(d['Neto a pagar']) || 0), 0);
+    if (!TODOS_PERSONAL.length) { try { await cargarDatosCompartidos(); } catch (e) {} }
     const csvUrl = generarCSVPlanilla(kiosko, periodo, detalleAResultadoCSV(detalle));
     cuerpo.innerHTML = `
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
